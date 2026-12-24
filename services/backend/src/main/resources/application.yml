@@ -1,0 +1,22 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: backend
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: http://keycloak:8080/realms/cdac-ide/protocol/openid-connect/certs
+
+ac:
+  data-dir: /data
+  issuer: http://localhost:8081/realms/cdac-ide
+  ai-enabled: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

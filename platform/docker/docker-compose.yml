@@ -1,0 +1,59 @@
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:25.0
+    command: start-dev --import-realm
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+      KC_HOSTNAME: localhost
+      KC_HOSTNAME_PORT: 8081
+      KC_HTTP_ENABLED: "true"
+      KC_HOSTNAME_STRICT: "false"
+    volumes:
+      - ../keycloak/realm-cdac-ide.json:/opt/keycloak/data/import/realm-cdac-ide.json:ro
+    ports:
+      - "127.0.0.1:8081:8080"
+    networks: [ac]
+
+  backend:
+    build:
+      context: ../../services/backend
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      AC_DATA_DIR: /data
+      SERVER_PORT: "8080"
+    volumes:
+      - backend_data:/data
+    networks: [ac]
+    depends_on: [keycloak]
+
+  gateway:
+    build:
+      context: ../../services/gateway
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SERVER_PORT: "8080"
+    ports:
+      - "127.0.0.1:8080:8080"
+    networks: [ac]
+    depends_on: [backend, yjs, keycloak]
+
+  yjs:
+    build:
+      context: ../../services/yjs
+    networks: [ac]
+
+  #frontend:
+  #  build:
+  #    context: ../../frontend
+  #  ports:
+  #    - "127.0.0.1:5173:80"
+  #  networks: [ac]
+  #  depends_on: [gateway]
+
+networks:
+  ac:
+    driver: bridge
+
+volumes:
+  backend_data:

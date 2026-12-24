@@ -1,0 +1,55 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: gateway
+  cloud:
+    gateway:
+      routes:
+        - id: backend-api
+          uri: http://backend:8080
+          predicates:
+            - Path=/api/**
+        - id: chat-ws
+          uri: ws://backend:8080
+          predicates:
+            - Path=/ws/chat/**
+        - id: collab-ws
+          uri: ws://yjs:1234
+          predicates:
+            - Path=/ws/collab/**
+          filters:
+            - RewritePath=/ws/collab/(?<path>.*), /$\{path}
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOriginPatterns:
+              - "http://localhost:5173"
+              - "http://localhost:8080"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - PATCH
+              - DELETE
+              - OPTIONS
+            allowedHeaders:
+              - "*"
+            allowCredentials: true
+      default-filters:
+        - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: http://keycloak:8080/realms/cdac-ide/protocol/openid-connect/certs
+
+ac:
+  issuer: http://localhost:8081/realms/cdac-ide
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway
